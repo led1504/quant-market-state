@@ -34,11 +34,43 @@
 ```bash
 pip install -r requirements.txt
 
-python market_state.py      # 拉 6 个指数全历史日线 → output/market_state.json
-python make_report.py       # 读 JSON → examples 风格的 HTML 报告
+python market_state.py      # 拉 6 个指数全历史日线 → data/latest.json
+python make_report.py       # 读 JSON → docs/index.html
 ```
 
 全量跑完约 2 秒（新浪源，6 个指数共 2.4 万个交易日，实测 1.3s）。
+
+## 每天自动跑
+
+`.github/workflows/daily.yml` 已配好：每交易日 UTC 08:30（北京 16:30，A股收盘后半小时）跑一次，
+把结果提交回仓库。启用只需两步：
+
+1. 推到 GitHub，Settings → Pages → Source 选 `Deploy from a branch`，分支 `main`，目录 `/docs`
+2. 想要同时写库的话，配两个 Secret（见下一节）
+
+之后 `https://<你的用户名>.github.io/<仓库名>/` 就是一个每天自己更新的报告页。
+commit 记录本身就是「这东西真的在跑」的证据。
+
+## 写入 Supabase（可选）
+
+不配也能跑，脚本会静默跳过。要开的话：
+
+1. 在 Supabase SQL Editor 里执行 `supabase/schema.sql`
+2. 仓库 Settings → Secrets and variables → Actions，加两个：
+   - `SUPABASE_URL`：`https://xxxx.supabase.co`
+   - `SUPABASE_KEY`：**service_role key**（anon key 受 RLS 限制只能读，写会 401）
+
+`service_role` 有整库写权限，只放 Secrets，不要提交、不要放进前端。
+
+本地调试时在仓库根目录建 `.env`（已 gitignore）：
+
+```
+SUPABASE_URL=https://xxxx.supabase.co
+SUPABASE_KEY=eyJ...
+```
+
+表结构：一行一个「交易日 × 指数」，`unique (trade_date, index_code)` 保证重复跑是 upsert 不是追加。
+完整记录（含 horizons / baseline）存在 `payload` jsonb 列里，方便以后换查询方式而不用改表。
 
 ## 输出长什么样
 
@@ -104,10 +136,16 @@ python make_report.py       # 读 JSON → examples 风格的 HTML 报告
 ## 结构
 
 ```
-market_state.py     拉数据 → 算特征 → 条件收益统计 → JSON
-make_report.py      读 JSON → 生成单文件 HTML（无外部依赖，可离线打开）
-examples/           一次真实运行的输出，方便看效果
-output/             生成物（已 gitignore）
+market_state.py           拉数据 → 算特征 → 条件收益统计 → data/latest.json
+make_report.py            读 JSON → 生成单文件 HTML（无外部依赖，可离线打开）
+db.py                     可选：upsert 进 Supabase，没配凭据就跳过
+supabase/schema.sql       建表 + RLS 策略 + 常用查询
+.github/workflows/daily.yml  每交易日自动跑一次并提交结果
+
+data/latest.json          最新快照（提交进仓库，是「在跑」的证据）
+docs/index.html           生成的报告，GitHub Pages 从这里发布
+examples/                 一次历史运行的存档
+output/                   旧路径，已 gitignore
 ```
 
 ## License

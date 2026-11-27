@@ -17,7 +17,8 @@ import numpy as np
 import pandas as pd
 import akshare as ak
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "data")
 os.makedirs(OUT, exist_ok=True)
 
 INDICES = [
@@ -150,11 +151,18 @@ def main():
         except Exception as e:
             print(f"[FAIL] {name}: {type(e).__name__}: {e}")
 
-    with open(os.path.join(OUT, "market_state.json"), "w", encoding="utf-8") as f:
-        json.dump({"generated": time.strftime("%Y-%m-%d %H:%M:%S"), "indices": out}, f,
-                  ensure_ascii=False, indent=2)
+    payload = {"generated": time.strftime("%Y-%m-%d %H:%M:%S"), "indices": out}
+    out_path = os.path.join(OUT, "latest.json")
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+    print(f"\n耗时 {time.time()-t0:.1f}s → data/latest.json")
 
-    print(f"\n耗时 {time.time()-t0:.1f}s → output/market_state.json")
+    # 可选：写进 Supabase（没配凭据就跳过）
+    try:
+        import db
+        db.upload(out)
+    except Exception as e:
+        print(f"[db] 跳过: {type(e).__name__}: {e}")
 
     # 结构化明细
     for r in out:

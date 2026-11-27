@@ -4,8 +4,31 @@ import json, os, sys, io
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-data = json.load(open(os.path.join(HERE, "output", "market_state.json"), encoding="utf-8"))
+data = json.load(open(os.path.join(HERE, "data", "latest.json"), encoding="utf-8"))
 IDX = data["indices"]
+LAST = IDX[0]["last_date"] if IDX else ""
+
+
+def pick(part):
+    """按名字片段取指数记录"""
+    for r in IDX:
+        if part in r["name"]:
+            return r
+    return None
+
+
+SH50, CYB, KC = pick("上证50"), pick("创业板"), pick("科创50")
+KC_N = ((KC["horizons"].get("250", {}) or {}).get("n") if KC else None) or 0
+# 样本起点差：用实际起始年份算，不写死
+_years = {}
+for _r in IDX:
+    try:
+        _years[_r["name"]] = int(str(_r["hist_start"])[:4])
+    except Exception:
+        pass
+SPAN = (max(_years.values()) - min(_years.values())) if _years else 0
+SPAN_OLDEST = min(_years, key=_years.get) if _years else ""
+SPAN_NEWEST = max(_years, key=_years.get) if _years else ""
 
 def cls(v):
     return "up" if v > 0 else ("down" if v < 0 else "flat")
@@ -83,7 +106,7 @@ for r in IDX:
 html = f"""<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>A股市场状态分析 · 2026-11-25</title>
+<title>A股市场状态分析 · {LAST}</title>
 <style>
 *{{box-sizing:border-box;margin:0;padding:0}}
 body{{background:#f4f5f6;color:#1a1a1a;font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
@@ -150,8 +173,8 @@ code{{font-family:ui-monospace,monospace;background:#ececec;padding:1px 5px;font
   <h1>A股市场状态分析</h1>
   <div class="meta">数据截至 {IDX[0]['last_date']} · 6 个宽基指数 · 全样本回测</div>
   <div class="lead">
-    <b>一句话：</b>市场现在分裂成两半——上证50 只跌了 12.9%，小盘股已经腰斩（创业板 −50%、科创50 −46%）。
-    历史上「深回撤 + 高波动」状态下，小盘指数后续反弹概率确实更高，但<b>六个指数给出的信号互相矛盾，因为它们的样本起点差了 18 年</b>。
+    <b>一句话：</b>市场现在分裂成两半——上证50 跌 {abs(SH50['drawdown']):.1f}%，创业板 {abs(CYB['drawdown']):.1f}%、科创50 {abs(KC['drawdown']):.1f}%。
+    历史上「深回撤 + 高波动」状态下，小盘指数后续反弹概率确实更高，但<b>六个指数给出的信号互相矛盾，因为它们的样本起点最多差 {SPAN} 年</b>（{SPAN_OLDEST} {_years.get(SPAN_OLDEST, '')} 起 vs {SPAN_NEWEST} {_years.get(SPAN_NEWEST, '')} 起）。
     下面的数字可以用，前提是先看完第三节的三个陷阱。
   </div>
 </div></header>
@@ -175,7 +198,7 @@ code{{font-family:ui-monospace,monospace;background:#ececec;padding:1px 5px;font
 
 <div class="trap">
   <h3><em>陷阱 1</em>科创50 的「100% 胜率」是纯噪音</h3>
-  <p>它在「极深回撤 × 高波」状态下只有 <b>13–14 个历史样本</b>，全部落在 2022 年和 2024 年初那两次暴跌里。
+  <p>它在「极深回撤 × 高波」状态下只有 <b>{KC_N} 个历史样本</b>，集中在 2022 年和 2024 年初那两次暴跌里。
   样本少到这个程度，任何胜率都没有统计意义——这不是规律，是巧合。</p>
   <p class="q">判断标准：n &lt; 30 的结论直接丢弃，不要拿来当依据。</p>
 </div>
@@ -190,8 +213,8 @@ code{{font-family:ui-monospace,monospace;background:#ececec;padding:1px 5px;font
 
 <div class="trap">
   <h3><em>陷阱 3</em>回撤深 ≠ 便宜</h3>
-  <p>创业板指从高点跌了 <b>50.06%</b>，但当前点位仍在历史 <b>64.4%</b> 分位、近 10 年 <b>51.9%</b> 分位。
-  原因很简单：它 2021 年被炒到过高位，跌一半只是回到中间。同理科创50 跌 46%，点位分位仍有 53.7%。</p>
+  <p>创业板指从高点跌了 <b>{abs(CYB['drawdown']):.2f}%</b>，但当前点位仍在历史 <b>{CYB['px_pct_all']}%</b> 分位、近 10 年 <b>{CYB['px_pct_10y']}%</b> 分位。
+  原因很简单：它 2021 年被炒到过高位，跌一半只是回到中间。同理科创50 跌 {abs(KC['drawdown']):.0f}%，点位分位仍有 {KC['px_pct_all']}%。</p>
   <p class="q">真正「跌透」的只有中证1000——点位分位 16.6%，是六个指数里唯一处在历史低位的。</p>
 </div>
 
@@ -204,8 +227,8 @@ code{{font-family:ui-monospace,monospace;background:#ececec;padding:1px 5px;font
 
 <h2><span class="num">05</span>结论</h2>
 <div class="concl"><ul>
-  <li><b>市场处于分化状态，不是一个整体。</b>上证50 回撤 12.9%、波动率分位 15.9%（3 年最低区间），
-      说明大盘蓝筹基本没怎么跌；同期创业板 −50%、科创50 −46%。用「A股跌了多少」这种说法无法描述现在。</li>
+  <li><b>市场处于分化状态，不是一个整体。</b>上证50 跌 {abs(SH50['drawdown']):.1f}%、波动率分位 {SH50['vol_pct']}%，
+      说明大盘蓝筹基本没怎么跌；同期创业板 {abs(CYB['drawdown']):.1f}%、科创50 {abs(KC['drawdown']):.1f}%。用「A股跌了多少」这种说法无法描述现在。</li>
   <li><b>唯一估值和点位都到低位的宽基是中证1000</b>（点位分位 16.6%），但它的历史只有 12 年，
       没有经历过完整的长周期崩盘，84% 胜率的可信度要打折。</li>
   <li><b>沪深300 是最矛盾的一个</b>：点位在全样本 72.8% 分位，看起来不便宜；
@@ -219,14 +242,16 @@ code{{font-family:ui-monospace,monospace;background:#ececec;padding:1px 5px;font
 
 <footer>
   <b>数据来源</b>：新浪财经指数日线（<code>akshare.index_zh_daily_sina</code>），6 个宽基指数全历史；
-  估值分位引自第三方公开数据（截至 2026-11-25），口径与指数公司加权 PE 不同，仅作交叉参考。<br>
-  <b>复现</b>：<code>python market_state.py</code> → <code>output/market_state.json</code> → <code>python make_report.py</code><br>
+  估值分位引自第三方公开数据（截至 {LAST}），口径与指数公司加权 PE 不同，仅作交叉参考。<br>
+  <b>复现</b>：<code>python market_state.py</code> → <code>data/latest.json</code> → <code>python make_report.py</code><br>
   <b>免责</b>：本文是历史统计描述，不是预测，也不构成任何投资建议。历史分布不能外推到未来，
   尤其是样本区间内未包含极端情形的指数。生成时间 {data['generated']}。
 </footer>
 
 </div></body></html>"""
 
-out = os.path.join(HERE, "output", "A股市场状态分析_2026-11-25.html")
+DOCS = os.path.join(HERE, "docs")
+os.makedirs(DOCS, exist_ok=True)
+out = os.path.join(DOCS, "index.html")
 open(out, "w", encoding="utf-8").write(html)
-print(f"[OK] {out}  {len(html)} chars")
+print(f"[OK] {out}  {len(html)} chars  date={LAST}")
