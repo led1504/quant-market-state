@@ -69,6 +69,11 @@ SPAN = (max(_years.values()) - min(_years.values())) if _years else 0
 SPAN_OLDEST = min(_years, key=_years.get) if _years else ""
 SPAN_NEWEST = max(_years, key=_years.get) if _years else ""
 
+def _ym(s):
+    return int(str(s)[:4]) * 12 + int(str(s)[5:7])
+
+CI_GAP = round(abs(_ym(CI1["hist_start"]) - _ym(CI5["hist_start"])) / 12) if (CI1 and CI5) else 0
+
 LOW = min(IDX, key=lambda r: r["px_pct_all"]) if IDX else None
 LOW_NAME = en(LOW) if LOW else ""
 LOW_PX = LOW["px_pct_all"] if LOW else 0
@@ -189,7 +194,7 @@ table{{width:100%;border-collapse:collapse;background:#fff;font-size:13.5px;marg
 th,td{{padding:11px 10px;border-bottom:1px solid #ececec;text-align:right;vertical-align:middle}}
 thead th{{background:#1a1a1a;color:#fff;font-weight:500;font-size:12px;letter-spacing:.4px;
           border-bottom:none;text-align:center}}
-tbody th{{text-align:left;font-weight:600;width:200px;line-height:1.35}}
+tbody th{{text-align:left;font-weight:600;width:225px;line-height:1.35}}
 .th-s{{display:block;font-weight:400;font-size:10.5px;color:#999;margin-top:2px}}
 .cell-w{{display:block;font-size:14px;font-weight:600}}
 .cell-m{{display:block;font-size:12px}}
@@ -253,7 +258,7 @@ measure the return over the following N trading days. Top line of each cell is t
 </div>
 
 <div class="trap">
-  <h3><em>Trap 2</em>CSI 500 and CSI 1000 point in opposite directions, because their samples start 9 years apart</h3>
+  <h3><em>Trap 2</em>CSI 500 and CSI 1000 point in opposite directions, because their samples start nearly {CI_GAP} years apart</h3>
   <p>After a deep drawdown, CSI 1000's 250-day win rate is <b>{h250(CI1).get('winrate')}%</b>
   (median {pct(h250(CI1).get('median'))}), while CSI 500's is only <b>{h250(CI5).get('winrate')}%</b>
   (median {pct(h250(CI5).get('median'))}). CSI 1000 looks like the clear winner — except its data starts in
