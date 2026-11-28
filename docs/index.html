@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>A股市场状态分析 · 2026-11-27</title>
+<title>A-Share Market State · 2026-11-27</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#f4f5f6;color:#1a1a1a;font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
@@ -41,7 +41,7 @@ table{width:100%;border-collapse:collapse;background:#fff;font-size:13.5px;margi
 th,td{padding:11px 10px;border-bottom:1px solid #ececec;text-align:right;vertical-align:middle}
 thead th{background:#1a1a1a;color:#fff;font-weight:500;font-size:12px;letter-spacing:.4px;
           border-bottom:none;text-align:center}
-tbody th{text-align:left;font-weight:600;width:170px;line-height:1.35}
+tbody th{text-align:left;font-weight:600;width:200px;line-height:1.35}
 .th-s{display:block;font-weight:400;font-size:10.5px;color:#999;margin-top:2px}
 .cell-w{display:block;font-size:14px;font-weight:600}
 .cell-m{display:block;font-size:12px}
@@ -60,195 +60,215 @@ tbody th{text-align:left;font-weight:600;width:170px;line-height:1.35}
 .concl li:before{content:"";position:absolute;left:0;top:16px;width:5px;height:5px;background:#c0392b}
 footer{margin-top:44px;padding-top:18px;border-top:1px solid #d8d8d8;font-size:12px;color:#888;line-height:1.8}
 code{font-family:ui-monospace,monospace;background:#ececec;padding:1px 5px;font-size:11.5px;color:#333}
-@media(max-width:860px){.grid{grid-template-columns:1fr 1fr}tbody th{width:120px}}
+@media(max-width:860px){.grid{grid-template-columns:1fr 1fr}tbody th{width:140px}}
 @media(max-width:560px){.grid{grid-template-columns:1fr}th,td{padding:8px 5px;font-size:12px}}
 </style></head><body>
 
 <header><div class="wrap">
-  <h1>A股市场状态分析</h1>
-  <div class="meta">数据截至 2026-11-27 · 6 个宽基指数 · 全样本回测</div>
+  <h1>A-Share Market State</h1>
+  <div class="meta">Data through 2026-11-27 · six broad-based indices · full-sample backtest</div>
   <div class="lead">
-    <b>一句话：</b>市场现在分裂成两半——上证50 跌 10.3%，创业板 44.1%、科创50 39.0%。
-    历史上「深回撤 + 高波动」状态下，小盘指数后续反弹概率确实更高，但<b>六个指数给出的信号互相矛盾，因为它们的样本起点最多差 18 年</b>（沪深300 2002 起 vs 科创50 2020 起）。
-    下面的数字可以用，前提是先看完第三节的三个陷阱。
+    <b>In one line:</b> the market has split in two — SSE 50 is down 10.3%, while ChiNext is down
+    44.1% and STAR 50 39.0%. Historically, a deep drawdown with high volatility
+    does raise the odds of a rebound in small caps — but <b>the six indices disagree with each other, because their sample
+    start dates differ by up to 18 years</b> (CSI 300 from 2002 vs
+    STAR 50 from 2020). The numbers below are usable — after you have read
+    the three traps in section 03.
   </div>
 </div></header>
 
 <div class="wrap">
 
-<h2><span class="num">01</span>当前状态总览</h2>
-<div class="note">回撤 = 距过去 250 日最高点的跌幅。波动分位 = 20 日年化波动率在过去 3 年中的百分位。点位分位 = 当前收盘价在历史所有交易日中的位置。</div>
+<h2><span class="num">01</span>Where things stand now</h2>
+<div class="note">Drawdown = decline from the highest close of the past 250 days. Volatility percentile = 20-day annualised
+volatility ranked against the past 3 years. Price percentile = where today's close sits among all historical trading days.</div>
 <div class="grid">
     <div class="card">
       <div class="card-h">
-        <span class="nm">沪深300</span>
+        <span class="nm">CSI 300</span>
         <span class="cd">sh000300</span>
       </div>
       <div class="big">4063.06</div>
-      <div class="sub">回撤 <b style="color:#27ae60">-19.70%</b>
-        · 波动分位 <b>81.9%</b></div>
+      <div class="sub">Drawdown <b style="color:#27ae60">-19.70%</b>
+        · vol pct <b>81.9%</b></div>
       <div class="bar-wrap"><div class="bar" style="width:80.1%;background:#2c3e50"></div></div>
-      <div class="sub2">点位分位 全样本 80.1% / 近10年 60.6%</div>
-      <div class="state">C 中回撤(-15~-25%) × 高波</div>
+      <div class="sub2">Price pct — full history 80.1% / last 10y 60.6%</div>
+      <div class="state">C mid drawdown (-15% to -25%) × high vol</div>
       <div class="fwd">
-        <span class="fl">250日后</span>
-        <span class="fv down">胜率 42.0%</span>
-        <span class="fv down">中位 -3.49%</span>
+        <span class="fl">250 days later</span>
+        <span class="fv down">win 42.0%</span>
+        <span class="fv down">median -3.49%</span>
       </div>
-      <div class="badge" style="border-color:#27ae60;color:#27ae60">n=357 可用</div>
+      <div class="badge" style="border-color:#27ae60;color:#27ae60">n=357 usable</div>
     </div>
     <div class="card">
       <div class="card-h">
-        <span class="nm">中证500</span>
+        <span class="nm">CSI 500</span>
         <span class="cd">sh000905</span>
       </div>
       <div class="big">6313.63</div>
-      <div class="sub">回撤 <b style="color:#27ae60">-30.09%</b>
-        · 波动分位 <b>95.5%</b></div>
+      <div class="sub">Drawdown <b style="color:#27ae60">-30.09%</b>
+        · vol pct <b>95.5%</b></div>
       <div class="bar-wrap"><div class="bar" style="width:78.2%;background:#2c3e50"></div></div>
-      <div class="sub2">点位分位 全样本 78.2% / 近10年 63.5%</div>
-      <div class="state">D 深回撤(-25~-40%) × 高波</div>
+      <div class="sub2">Price pct — full history 78.2% / last 10y 63.5%</div>
+      <div class="state">D deep drawdown (-25% to -40%) × high vol</div>
       <div class="fwd">
-        <span class="fl">250日后</span>
-        <span class="fv down">胜率 36.6%</span>
-        <span class="fv down">中位 -9.44%</span>
+        <span class="fl">250 days later</span>
+        <span class="fv down">win 36.6%</span>
+        <span class="fv down">median -9.44%</span>
       </div>
-      <div class="badge" style="border-color:#27ae60;color:#27ae60">n=238 可用</div>
+      <div class="badge" style="border-color:#27ae60;color:#27ae60">n=238 usable</div>
     </div>
     <div class="card">
       <div class="card-h">
-        <span class="nm">中证1000</span>
+        <span class="nm">CSI 1000</span>
         <span class="cd">sh000852</span>
       </div>
       <div class="big">5982.91</div>
-      <div class="sub">回撤 <b style="color:#27ae60">-33.19%</b>
-        · 波动分位 <b>95.3%</b></div>
+      <div class="sub">Drawdown <b style="color:#27ae60">-33.19%</b>
+        · vol pct <b>95.3%</b></div>
       <div class="bar-wrap"><div class="bar" style="width:24.5%;background:#2c3e50"></div></div>
-      <div class="sub2">点位分位 全样本 24.5% / 近10年 29.6%</div>
-      <div class="state">D 深回撤(-25~-40%) × 高波</div>
+      <div class="sub2">Price pct — full history 24.5% / last 10y 29.6%</div>
+      <div class="state">D deep drawdown (-25% to -40%) × high vol</div>
       <div class="fwd">
-        <span class="fl">250日后</span>
-        <span class="fv up">胜率 84.2%</span>
-        <span class="fv up">中位 +20.66%</span>
+        <span class="fl">250 days later</span>
+        <span class="fv up">win 84.2%</span>
+        <span class="fv up">median +20.66%</span>
       </div>
-      <div class="badge" style="border-color:#27ae60;color:#27ae60">n=120 可用</div>
+      <div class="badge" style="border-color:#27ae60;color:#27ae60">n=120 usable</div>
     </div>
     <div class="card">
       <div class="card-h">
-        <span class="nm">上证50</span>
+        <span class="nm">SSE 50</span>
         <span class="cd">sh000016</span>
       </div>
       <div class="big">2834.68</div>
-      <div class="sub">回撤 <b style="color:#27ae60">-10.26%</b>
-        · 波动分位 <b>60.3%</b></div>
+      <div class="sub">Drawdown <b style="color:#27ae60">-10.26%</b>
+        · vol pct <b>60.3%</b></div>
       <div class="bar-wrap"><div class="bar" style="width:75.9%;background:#2c3e50"></div></div>
-      <div class="sub2">点位分位 全样本 75.9% / 近10年 57.1%</div>
-      <div class="state">B 浅回撤(-5~-15%) × 中波</div>
+      <div class="sub2">Price pct — full history 75.9% / last 10y 57.1%</div>
+      <div class="state">B shallow drawdown (-5% to -15%) × mid vol</div>
       <div class="fwd">
-        <span class="fl">250日后</span>
-        <span class="fv down">胜率 47.1%</span>
-        <span class="fv down">中位 -2.87%</span>
+        <span class="fl">250 days later</span>
+        <span class="fv down">win 47.1%</span>
+        <span class="fv down">median -2.87%</span>
       </div>
-      <div class="badge" style="border-color:#27ae60;color:#27ae60">n=374 可用</div>
+      <div class="badge" style="border-color:#27ae60;color:#27ae60">n=374 usable</div>
     </div>
     <div class="card">
       <div class="card-h">
-        <span class="nm">创业板指</span>
+        <span class="nm">ChiNext</span>
         <span class="cd">sz399006</span>
       </div>
       <div class="big">2443.96</div>
-      <div class="sub">回撤 <b style="color:#27ae60">-44.10%</b>
-        · 波动分位 <b>96.5%</b></div>
+      <div class="sub">Drawdown <b style="color:#27ae60">-44.10%</b>
+        · vol pct <b>96.5%</b></div>
       <div class="bar-wrap"><div class="bar" style="width:75.4%;background:#2c3e50"></div></div>
-      <div class="sub2">点位分位 全样本 75.4% / 近10年 65.3%</div>
-      <div class="state">E 极深(<-40%) × 高波</div>
+      <div class="sub2">Price pct — full history 75.4% / last 10y 65.3%</div>
+      <div class="state">E very deep drawdown (&lt;-40%) × high vol</div>
       <div class="fwd">
-        <span class="fl">250日后</span>
-        <span class="fv down">胜率 43.8%</span>
-        <span class="fv down">中位 -2.14%</span>
+        <span class="fl">250 days later</span>
+        <span class="fv down">win 43.8%</span>
+        <span class="fv down">median -2.14%</span>
       </div>
-      <div class="badge" style="border-color:#27ae60;color:#27ae60">n=112 可用</div>
+      <div class="badge" style="border-color:#27ae60;color:#27ae60">n=112 usable</div>
     </div>
     <div class="card">
       <div class="card-h">
-        <span class="nm">科创50</span>
+        <span class="nm">STAR 50</span>
         <span class="cd">sh000688</span>
       </div>
       <div class="big">1346.25</div>
-      <div class="sub">回撤 <b style="color:#27ae60">-39.02%</b>
-        · 波动分位 <b>96.1%</b></div>
+      <div class="sub">Drawdown <b style="color:#27ae60">-39.02%</b>
+        · vol pct <b>96.1%</b></div>
       <div class="bar-wrap"><div class="bar" style="width:67.7%;background:#2c3e50"></div></div>
-      <div class="sub2">点位分位 全样本 67.7% / 近10年 67.7%</div>
-      <div class="state">D 深回撤(-25~-40%) × 高波</div>
+      <div class="sub2">Price pct — full history 67.7% / last 10y 67.7%</div>
+      <div class="state">D deep drawdown (-25% to -40%) × high vol</div>
       <div class="fwd">
-        <span class="fl">250日后</span>
-        <span class="fv up">胜率 71.8%</span>
-        <span class="fv up">中位 +26.27%</span>
+        <span class="fl">250 days later</span>
+        <span class="fv up">win 71.8%</span>
+        <span class="fv up">median +26.27%</span>
       </div>
-      <div class="badge" style="border-color:#27ae60;color:#27ae60">n=85 可用</div>
+      <div class="badge" style="border-color:#27ae60;color:#27ae60">n=85 usable</div>
     </div></div>
 
-<h2><span class="num">02</span>历史同类状态下的后续收益</h2>
-<div class="note">读法：找出历史上「回撤深度相同区间 + 波动率相同分档」的交易日，统计这些日子之后 N 个交易日的收益。
-每格上行是胜率，下行是收益中位数，<code>n</code> 是样本数。<b>n 小于 30 的格子不要用。</b></div>
+<h2><span class="num">02</span>What followed the same state in the past</h2>
+<div class="note">How to read it: find the historical days in the same drawdown bucket and the same volatility bucket, then
+measure the return over the following N trading days. Top line of each cell is the win rate, bottom line the median return,
+<code>n</code> is the sample size. <b>Do not use a cell with n below 30.</b></div>
 <table>
-  <thead><tr><th style="text-align:left">指数 / 当前状态</th>
-    <th>未来 20 日</th><th>未来 60 日</th><th>未来 120 日</th><th>未来 250 日</th></tr></thead>
-  <tbody><tr><th>沪深300<span class='th-s'>C 中回撤(-15~-25%) × 高波</span></th><td><span class="cell-w">45%</span><span class="cell-m down">-1.0%</span><span class="cell-n">n=357</span></td><td><span class="cell-w">45%</span><span class="cell-m down">-1.7%</span><span class="cell-n">n=357</span></td><td><span class="cell-w">29%</span><span class="cell-m down">-6.4%</span><span class="cell-n">n=357</span></td><td><span class="cell-w">42%</span><span class="cell-m down">-3.5%</span><span class="cell-n">n=357</span></td></tr><tr><th>中证500<span class='th-s'>D 深回撤(-25~-40%) × 高波</span></th><td><span class="cell-w">57%</span><span class="cell-m up">+1.4%</span><span class="cell-n">n=242</span></td><td><span class="cell-w">39%</span><span class="cell-m down">-7.0%</span><span class="cell-n">n=238</span></td><td><span class="cell-w">36%</span><span class="cell-m down">-12.9%</span><span class="cell-n">n=238</span></td><td><span class="cell-w">37%</span><span class="cell-m down">-9.4%</span><span class="cell-n">n=238</span></td></tr><tr><th>中证1000<span class='th-s'>D 深回撤(-25~-40%) × 高波</span></th><td><span class="cell-w">47%</span><span class="cell-m down">-0.4%</span><span class="cell-n">n=124</span></td><td><span class="cell-w">76%</span><span class="cell-m up">+14.6%</span><span class="cell-n">n=120</span></td><td><span class="cell-w">68%</span><span class="cell-m up">+11.7%</span><span class="cell-n">n=120</span></td><td><span class="cell-w">84%</span><span class="cell-m up">+20.7%</span><span class="cell-n">n=120</span></td></tr><tr><th>上证50<span class='th-s'>B 浅回撤(-5~-15%) × 中波</span></th><td><span class="cell-w">42%</span><span class="cell-m down">-0.8%</span><span class="cell-n">n=419</span></td><td><span class="cell-w">45%</span><span class="cell-m down">-1.5%</span><span class="cell-n">n=413</span></td><td><span class="cell-w">39%</span><span class="cell-m down">-4.8%</span><span class="cell-n">n=397</span></td><td><span class="cell-w">47%</span><span class="cell-m down">-2.9%</span><span class="cell-n">n=374</span></td></tr><tr><th>创业板指<span class='th-s'>E 极深(<-40%) × 高波</span></th><td><span class="cell-w">67%</span><span class="cell-m up">+5.8%</span><span class="cell-n">n=115</span></td><td><span class="cell-w">70%</span><span class="cell-m up">+5.9%</span><span class="cell-n">n=112</span></td><td><span class="cell-w">66%</span><span class="cell-m up">+4.2%</span><span class="cell-n">n=112</span></td><td><span class="cell-w">44%</span><span class="cell-m down">-2.1%</span><span class="cell-n">n=112</span></td></tr><tr><th>科创50<span class='th-s'>D 深回撤(-25~-40%) × 高波</span></th><td><span class="cell-w">34%</span><span class="cell-m down">-3.6%</span><span class="cell-n">n=112</span></td><td><span class="cell-w">35%</span><span class="cell-m down">-4.6%</span><span class="cell-n">n=94</span></td><td><span class="cell-w">40%</span><span class="cell-m down">-6.5%</span><span class="cell-n">n=85</span></td><td><span class="cell-w">72%</span><span class="cell-m up">+26.3%</span><span class="cell-n">n=85</span></td></tr></tbody>
+  <thead><tr><th style="text-align:left">Index / current state</th>
+    <th>Next 20 days</th><th>Next 60 days</th><th>Next 120 days</th><th>Next 250 days</th></tr></thead>
+  <tbody><tr><th>CSI 300<span class='th-s'>C mid drawdown (-15% to -25%) × high vol</span></th><td><span class="cell-w">45%</span><span class="cell-m down">-1.0%</span><span class="cell-n">n=357</span></td><td><span class="cell-w">45%</span><span class="cell-m down">-1.7%</span><span class="cell-n">n=357</span></td><td><span class="cell-w">29%</span><span class="cell-m down">-6.4%</span><span class="cell-n">n=357</span></td><td><span class="cell-w">42%</span><span class="cell-m down">-3.5%</span><span class="cell-n">n=357</span></td></tr><tr><th>CSI 500<span class='th-s'>D deep drawdown (-25% to -40%) × high vol</span></th><td><span class="cell-w">57%</span><span class="cell-m up">+1.4%</span><span class="cell-n">n=242</span></td><td><span class="cell-w">39%</span><span class="cell-m down">-7.0%</span><span class="cell-n">n=238</span></td><td><span class="cell-w">36%</span><span class="cell-m down">-12.9%</span><span class="cell-n">n=238</span></td><td><span class="cell-w">37%</span><span class="cell-m down">-9.4%</span><span class="cell-n">n=238</span></td></tr><tr><th>CSI 1000<span class='th-s'>D deep drawdown (-25% to -40%) × high vol</span></th><td><span class="cell-w">47%</span><span class="cell-m down">-0.4%</span><span class="cell-n">n=124</span></td><td><span class="cell-w">76%</span><span class="cell-m up">+14.6%</span><span class="cell-n">n=120</span></td><td><span class="cell-w">68%</span><span class="cell-m up">+11.7%</span><span class="cell-n">n=120</span></td><td><span class="cell-w">84%</span><span class="cell-m up">+20.7%</span><span class="cell-n">n=120</span></td></tr><tr><th>SSE 50<span class='th-s'>B shallow drawdown (-5% to -15%) × mid vol</span></th><td><span class="cell-w">42%</span><span class="cell-m down">-0.8%</span><span class="cell-n">n=419</span></td><td><span class="cell-w">45%</span><span class="cell-m down">-1.5%</span><span class="cell-n">n=413</span></td><td><span class="cell-w">39%</span><span class="cell-m down">-4.8%</span><span class="cell-n">n=397</span></td><td><span class="cell-w">47%</span><span class="cell-m down">-2.9%</span><span class="cell-n">n=374</span></td></tr><tr><th>ChiNext<span class='th-s'>E very deep drawdown (&lt;-40%) × high vol</span></th><td><span class="cell-w">67%</span><span class="cell-m up">+5.8%</span><span class="cell-n">n=115</span></td><td><span class="cell-w">70%</span><span class="cell-m up">+5.9%</span><span class="cell-n">n=112</span></td><td><span class="cell-w">66%</span><span class="cell-m up">+4.2%</span><span class="cell-n">n=112</span></td><td><span class="cell-w">44%</span><span class="cell-m down">-2.1%</span><span class="cell-n">n=112</span></td></tr><tr><th>STAR 50<span class='th-s'>D deep drawdown (-25% to -40%) × high vol</span></th><td><span class="cell-w">34%</span><span class="cell-m down">-3.6%</span><span class="cell-n">n=112</span></td><td><span class="cell-w">35%</span><span class="cell-m down">-4.6%</span><span class="cell-n">n=94</span></td><td><span class="cell-w">40%</span><span class="cell-m down">-6.5%</span><span class="cell-n">n=85</span></td><td><span class="cell-w">72%</span><span class="cell-m up">+26.3%</span><span class="cell-n">n=85</span></td></tr></tbody>
 </table>
 
-<h2><span class="num">03</span>三个必须先看清的陷阱</h2>
+<h2><span class="num">03</span>Three traps to read before the numbers</h2>
 
 <div class="trap">
-  <h3><em>陷阱 1</em>科创50 的「100% 胜率」是纯噪音</h3>
-  <p>它在「极深回撤 × 高波」状态下只有 <b>85 个历史样本</b>，集中在 2022 年和 2024 年初那两次暴跌里。
-  样本少到这个程度，任何胜率都没有统计意义——这不是规律，是巧合。</p>
-  <p class="q">判断标准：n &lt; 30 的结论直接丢弃，不要拿来当依据。</p>
+  <h3><em>Trap 1</em>STAR 50's 71.8% win rate rests on 85 observations</h3>
+  <p>85 sounds like plenty until you notice the observations are not independent: 250-day windows overlap, and they
+  cluster into the 2022 and early-2024 selloffs. The effective sample is far smaller than 85, which is why that figure
+  is reported as a range, not a point.</p>
+  <p class="q">The rule used throughout: anything with n &lt; 30 is discarded outright and never treated as evidence.</p>
 </div>
 
 <div class="trap">
-  <h3><em>陷阱 2</em>中证500 和中证1000 的信号完全相反，原因是样本起点不同</h3>
-  <p>中证1000 在深回撤后 250 日胜率 <b>84.2%</b>（中位 +20.7%），中证500 只有 <b>36.6%</b>（中位 −9.4%）。
-  看起来中证1000 完胜，但中证1000 的数据只从 <b>2014-10</b> 开始，中证500 从 <b>2005-01</b> 开始。
-  中证500 的样本里包着 2008 年（−72%）和 2015 年下半年，中证1000 一个都没经历过。</p>
-  <p class="q">所以「小盘股跌深必反弹」这个结论，建立在「不会再出现 2008 年那种崩盘」的假设上。这是假设，不是事实。</p>
+  <h3><em>Trap 2</em>CSI 500 and CSI 1000 point in opposite directions, because their samples start 9 years apart</h3>
+  <p>After a deep drawdown, CSI 1000's 250-day win rate is <b>84.2%</b>
+  (median +20.66%), while CSI 500's is only <b>36.6%</b>
+  (median -9.44%). CSI 1000 looks like the clear winner — except its data starts in
+  <b>2014-10</b> and CSI 500's starts in <b>2005-01</b>. CSI 500's sample contains 2008
+  (−72%) and the second half of 2015; CSI 1000 has lived through neither.</p>
+  <p class="q">So "small caps always rebound after a deep fall" rests on the assumption that a 2008-type crash will not
+  happen again. That is an assumption, not a fact.</p>
 </div>
 
 <div class="trap">
-  <h3><em>陷阱 3</em>回撤深 ≠ 便宜</h3>
-  <p>创业板指从高点跌了 <b>44.10%</b>，但当前点位仍在历史 <b>75.4%</b> 分位、近 10 年 <b>65.3%</b> 分位。
-  原因很简单：它 2021 年被炒到过高位，跌一半只是回到中间。同理科创50 跌 39%，点位分位仍有 67.7%。</p>
-  <p class="q">真正「跌透」的只有中证1000——点位分位 16.6%，是六个指数里唯一处在历史低位的。</p>
+  <h3><em>Trap 3</em>A deep drawdown is not the same as cheap</h3>
+  <p>ChiNext is <b>44.10%</b> below its high, yet it still sits at the <b>75.4%</b>
+  percentile of its full history and the <b>65.3%</b> percentile of the last ten years. The reason is
+  simple: it was bid to an extreme in 2021, so halving it only returns it to the middle. Likewise STAR 50 is down
+  39% and still sits at the 67.7% price percentile.</p>
+  <p class="q">The only index that is genuinely beaten down is CSI 1000 — price percentile 24.5%, the lowest of the six
+  and the only one in the bottom half of its own history.</p>
 </div>
 
-<h2><span class="num">04</span>无状态条件下的基准（对照组）</h2>
-<div class="note">不加任何状态筛选，全历史任意一天买入的收益分布。用来判断「当前状态」是否真的比随便哪天买入更好。</div>
+<h2><span class="num">04</span>The unconditional baseline (control group)</h2>
+<div class="note">No state filter at all: the return distribution from buying on any random day in history. This is what
+tells you whether the "current state" is actually better than buying on an arbitrary day.</div>
 <table>
-  <thead><tr><th style="text-align:left">指数</th><th>20 日</th><th>60 日</th><th>120 日</th><th>250 日</th></tr></thead>
-  <tbody><tr><th>沪深300</th><td><span class="cell-w">51.2%</span><span class="cell-m flat">+0.20%</span></td><td><span class="cell-w">51.1%</span><span class="cell-m flat">+0.28%</span></td><td><span class="cell-w">50.9%</span><span class="cell-m flat">+0.39%</span></td><td><span class="cell-w">50.5%</span><span class="cell-m flat">+0.33%</span></td></tr><tr><th>中证500</th><td><span class="cell-w">54.8%</span><span class="cell-m flat">+0.80%</span></td><td><span class="cell-w">54.0%</span><span class="cell-m flat">+1.06%</span></td><td><span class="cell-w">57.9%</span><span class="cell-m flat">+3.19%</span></td><td><span class="cell-w">59.9%</span><span class="cell-m flat">+6.36%</span></td></tr><tr><th>中证1000</th><td><span class="cell-w">49.4%</span><span class="cell-m flat">-0.09%</span></td><td><span class="cell-w">47.2%</span><span class="cell-m flat">-0.83%</span></td><td><span class="cell-w">46.1%</span><span class="cell-m flat">-1.55%</span></td><td><span class="cell-w">48.6%</span><span class="cell-m flat">-0.83%</span></td></tr><tr><th>上证50</th><td><span class="cell-w">51.1%</span><span class="cell-m flat">+0.16%</span></td><td><span class="cell-w">50.6%</span><span class="cell-m flat">+0.11%</span></td><td><span class="cell-w">50.7%</span><span class="cell-m flat">+0.30%</span></td><td><span class="cell-w">50.5%</span><span class="cell-m flat">+0.45%</span></td></tr><tr><th>创业板指</th><td><span class="cell-w">51.0%</span><span class="cell-m flat">+0.18%</span></td><td><span class="cell-w">50.3%</span><span class="cell-m flat">+0.09%</span></td><td><span class="cell-w">52.0%</span><span class="cell-m flat">+1.23%</span></td><td><span class="cell-w">51.2%</span><span class="cell-m flat">+2.35%</span></td></tr><tr><th>科创50</th><td><span class="cell-w">44.5%</span><span class="cell-m flat">-1.17%</span></td><td><span class="cell-w">42.0%</span><span class="cell-m flat">-2.18%</span></td><td><span class="cell-w">49.9%</span><span class="cell-m flat">-0.03%</span></td><td><span class="cell-w">49.7%</span><span class="cell-m flat">-0.33%</span></td></tr></tbody>
+  <thead><tr><th style="text-align:left">Index</th><th>20 days</th><th>60 days</th><th>120 days</th><th>250 days</th></tr></thead>
+  <tbody><tr><th>CSI 300</th><td><span class="cell-w">51.2%</span><span class="cell-m flat">+0.20%</span></td><td><span class="cell-w">51.1%</span><span class="cell-m flat">+0.28%</span></td><td><span class="cell-w">50.9%</span><span class="cell-m flat">+0.39%</span></td><td><span class="cell-w">50.5%</span><span class="cell-m flat">+0.33%</span></td></tr><tr><th>CSI 500</th><td><span class="cell-w">54.8%</span><span class="cell-m flat">+0.80%</span></td><td><span class="cell-w">54.0%</span><span class="cell-m flat">+1.06%</span></td><td><span class="cell-w">57.9%</span><span class="cell-m flat">+3.19%</span></td><td><span class="cell-w">59.9%</span><span class="cell-m flat">+6.36%</span></td></tr><tr><th>CSI 1000</th><td><span class="cell-w">49.4%</span><span class="cell-m flat">-0.09%</span></td><td><span class="cell-w">47.2%</span><span class="cell-m flat">-0.83%</span></td><td><span class="cell-w">46.1%</span><span class="cell-m flat">-1.55%</span></td><td><span class="cell-w">48.6%</span><span class="cell-m flat">-0.83%</span></td></tr><tr><th>SSE 50</th><td><span class="cell-w">51.1%</span><span class="cell-m flat">+0.16%</span></td><td><span class="cell-w">50.6%</span><span class="cell-m flat">+0.11%</span></td><td><span class="cell-w">50.7%</span><span class="cell-m flat">+0.30%</span></td><td><span class="cell-w">50.5%</span><span class="cell-m flat">+0.45%</span></td></tr><tr><th>ChiNext</th><td><span class="cell-w">51.0%</span><span class="cell-m flat">+0.18%</span></td><td><span class="cell-w">50.3%</span><span class="cell-m flat">+0.09%</span></td><td><span class="cell-w">52.0%</span><span class="cell-m flat">+1.23%</span></td><td><span class="cell-w">51.2%</span><span class="cell-m flat">+2.35%</span></td></tr><tr><th>STAR 50</th><td><span class="cell-w">44.5%</span><span class="cell-m flat">-1.17%</span></td><td><span class="cell-w">42.0%</span><span class="cell-m flat">-2.18%</span></td><td><span class="cell-w">49.9%</span><span class="cell-m flat">-0.03%</span></td><td><span class="cell-w">49.7%</span><span class="cell-m flat">-0.33%</span></td></tr></tbody>
 </table>
 
-<h2><span class="num">05</span>结论</h2>
+<h2><span class="num">05</span>Conclusions</h2>
 <div class="concl"><ul>
-  <li><b>市场处于分化状态，不是一个整体。</b>上证50 跌 10.3%、波动率分位 60.3%，
-      说明大盘蓝筹基本没怎么跌；同期创业板 44.1%、科创50 39.0%。用「A股跌了多少」这种说法无法描述现在。</li>
-  <li><b>唯一估值和点位都到低位的宽基是中证1000</b>（点位分位 16.6%），但它的历史只有 12 年，
-      没有经历过完整的长周期崩盘，84% 胜率的可信度要打折。</li>
-  <li><b>沪深300 是最矛盾的一个</b>：点位在全样本 72.8% 分位，看起来不便宜；
-      但第三方估值数据显示其 PE-TTM 处于近 10 年 2%–6% 分位。差异来自盈利增长——
-      指数点位靠盈利抬上去了，估值反而被消化到历史极低位。这两个数并不冲突，说的是不同的事。</li>
-  <li><b>「回撤幅度」是这个分析里最不可靠的单一指标。</b>它能告诉你跌了多少，不能告诉你贵不贵。
-      要看估值，得用 PE/PB 分位，不能用价格分位替代。</li>
-  <li><b>如果你想验证这套方法本身</b>，正确做法是把它写成可复现的回测，在不同参数（回撤档位、波动阈值、持有期）
-      下跑敏感性分析。单次结果好看没用——参数一动就崩的结论，都是过拟合。</li>
+  <li><b>The market is fragmented, not a single object.</b> SSE 50 is down 10.3% with a volatility
+      percentile of 60.3%, so large-cap blue chips barely moved; over the same period ChiNext is down
+      44.1% and STAR 50 39.0%. "How much has the A-share market fallen" cannot
+      describe the current situation.</li>
+  <li><b>The only broad index that is low on both price and valuation is CSI 1000</b> (price percentile 24.5%), but it
+      has only 12 years of history and has never lived through a full long-cycle crash, so its
+      84.2% win rate deserves a discount.</li>
+  <li><b>CSI 300 is the most contradictory one</b>: price sits at the 80.1% percentile of its full history,
+      which does not look cheap; yet third-party valuation data puts its PE-TTM in the bottom 2–6% of the last ten years.
+      The difference comes from earnings growth — the index level was lifted by earnings while the valuation was digested
+      to a historic low. The two numbers do not conflict; they describe different things.</li>
+  <li><b>Drawdown depth is the least reliable single metric in this analysis.</b> It tells you how far something fell, not
+      whether it is expensive. Valuation needs PE/PB percentiles; a price percentile cannot stand in for them.</li>
+  <li><b>If you want to validate the method itself</b>, the right move is to turn it into a reproducible backtest and run a
+      sensitivity analysis over the parameters (drawdown bands, volatility thresholds, holding periods). One good-looking
+      result means nothing — a conclusion that collapses when you nudge a parameter is overfitted.</li>
 </ul></div>
 
 <footer>
-  <b>数据来源</b>：新浪财经指数日线（<code>akshare.index_zh_daily_sina</code>），6 个宽基指数全历史；
-  估值分位引自第三方公开数据（截至 2026-11-27），口径与指数公司加权 PE 不同，仅作交叉参考。<br>
-  <b>复现</b>：<code>python market_state.py</code> → <code>data/latest.json</code> → <code>python make_report.py</code><br>
-  <b>免责</b>：本文是历史统计描述，不是预测，也不构成任何投资建议。历史分布不能外推到未来，
-  尤其是样本区间内未包含极端情形的指数。生成时间 2026-11-27 17:53:37。
+  <b>Data source</b>: Sina Finance daily index bars (<code>akshare.index_zh_daily_sina</code>), full history for six
+  broad-based indices; valuation percentiles come from third-party public data (through 2026-11-27) using a different
+  methodology than the index providers' weighted PE, and are cross-reference only.<br>
+  <b>Reproduce</b>: <code>python market_state.py</code> → <code>data/latest.json</code> → <code>python make_report.py</code><br>
+  <b>Disclaimer</b>: this is a description of historical statistics, not a forecast, and not investment advice. Historical
+  distributions do not extrapolate to the future, especially for indices whose sample range never contained an extreme
+  regime. Generated 2026-11-27 17:53:37.
 </footer>
 
 </div></body></html>

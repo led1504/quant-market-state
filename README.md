@@ -1,89 +1,86 @@
-# A股市场状态分析器
+# A-Share Market State Analyzer
 
-不预测涨跌，只回答一个能验证的问题：**历史上出现和今天相似的状态后，后来实际发生了什么。**
+It does not forecast. It answers one question that can be checked: **after history was in the same state as today, what actually happened next?**
 
-每一条结论都带样本量和可信度标记。样本不足 30 的直接标成噪音，不给结论。
+Every result carries its sample size and a confidence flag. Anything under n=30 is labelled noise and reported as such — not dressed up as a finding.
 
-![报告截图](examples/screenshot.png)
+![report screenshot](examples/screenshot.png)
 
 ---
 
-## 这个工具回答三个问题
+## What it answers
 
-1. 六个宽基指数现在各自在什么位置？（回撤深度、波动分位、点位分位）
-2. 历史上「同类状态」出现后，未来 20 / 60 / 120 / 250 个交易日的收益分布是什么样？
-3. 这个结论的样本够不够？——**不够就直说不够，不硬凑。**
+1. Where does each of six broad-based Chinese equity indices stand right now? (drawdown depth, volatility percentile, price percentile)
+2. After history was in the *same* state, what was the return distribution over the next 20 / 60 / 120 / 250 trading days?
+3. Is the sample big enough to say anything? — **if not, it says so instead of padding the answer.**
 
-## 为什么做这个
+## Why this exists
 
-市面上的市场分析绝大多数在预测，而预测无法验证。这个工具只做描述统计，每个数字都能复现，代码全在这里。
+Most market commentary forecasts, and a forecast cannot be verified. This tool only does descriptive statistics: every number is reproducible, and all the code is here.
 
-更重要的差别：**它会对自己的结论打问号。** 举个例子，同一份输出里：
+The more important difference: **it doubts its own output.** Same run, two rows apart:
 
 ```
-中证1000  深回撤×高波  n=122   250日胜率 84.2%  中位 +20.66%
-中证500   深回撤×高波  n=238   250日胜率 36.6%  中位 −9.44%
+CSI 1000  deep drawdown × high vol   n=120   250d win rate 84.2%   median +20.66%
+CSI 500   deep drawdown × high vol   n=238   250d win rate 36.6%   median  -9.44%
 ```
 
-看起来中证1000 完胜。但中证1000 的数据只从 2014-10 开始，中证500 从 2005-01 开始——中证500 的样本里包着 2008 年（−72%）和 2015 年下半年，中证1000 一个都没经历过。
+CSI 1000 looks like the clear winner. But CSI 1000 history starts in 2014-10, while CSI 500 starts in 2005-01 — the CSI 500 sample contains 2008 (−72%) and the second half of 2015. CSI 1000 has lived through neither.
 
-**这个分歧不是市场规律，是样本起点差了 18 年。** 工具把这个说出来，而不是藏起来。
+**That gap is not a market law, it is an 18-year difference in sample start.** The tool says so rather than hiding it.
 
-## 快速开始
+## Quick start
 
 ```bash
 pip install -r requirements.txt
 
-python market_state.py      # 拉 6 个指数全历史日线 → data/latest.json
-python make_report.py       # 读 JSON → docs/index.html
+python market_state.py      # fetch full history for 6 indices -> data/latest.json
+python make_report.py       # read JSON -> docs/index.html
 ```
 
-全量跑完约 2 秒（新浪源，6 个指数共 2.4 万个交易日，实测 1.3s）。
+The whole pipeline runs in about 2 seconds (Sina source, 6 indices, 24,000+ trading days; measured 1.3 s).
 
-## 每天自动跑
+## Runs on its own, daily
 
-`.github/workflows/daily.yml` 已配好：每交易日 UTC 08:30（北京 16:30，A股收盘后半小时）跑一次，
-把结果提交回仓库。启用只需两步：
+`.github/workflows/daily.yml` is already wired: every trading day at 08:30 UTC (16:30 Beijing, half an hour after the A-share close) it runs and commits the result back to the repo. Two steps to enable:
 
-1. 推到 GitHub，Settings → Pages → Source 选 `Deploy from a branch`，分支 `main`，目录 `/docs`
-2. 想要同时写库的话，配两个 Secret（见下一节）
+1. Push to GitHub, then Settings → Pages → Source: `Deploy from a branch`, branch `main`, folder `/docs`
+2. If you also want the database sink, add two secrets (next section)
 
-之后 `https://<你的用户名>.github.io/<仓库名>/` 就是一个每天自己更新的报告页。
-commit 记录本身就是「这东西真的在跑」的证据。
+After that, `https://<your-user>.github.io/<repo>/` is a report page that updates itself. The commit history is the evidence that it really runs.
 
-## 写入 Supabase（可选）
+## Optional: write to Supabase
 
-不配也能跑，脚本会静默跳过。要开的话：
+It runs fine without it — the script skips the sink silently. To turn it on:
 
-1. 在 Supabase SQL Editor 里执行 `supabase/schema.sql`
-2. 仓库 Settings → Secrets and variables → Actions，加两个：
-   - `SUPABASE_URL`：`https://xxxx.supabase.co`
-   - `SUPABASE_KEY`：**service_role key**（anon key 受 RLS 限制只能读，写会 401）
+1. Run `supabase/schema.sql` in the Supabase SQL editor
+2. Repo Settings → Secrets and variables → Actions, add:
+   - `SUPABASE_URL`: `https://xxxx.supabase.co`
+   - `SUPABASE_KEY`: the **service_role key** (the anon key is read-only under RLS and will 401 on write)
 
-`service_role` 有整库写权限，只放 Secrets，不要提交、不要放进前端。
+`service_role` can write the whole database. Keep it in Secrets only — never commit it, never ship it to a frontend.
 
-本地调试时在仓库根目录建 `.env`（已 gitignore）：
+For local debugging, create `.env` in the repo root (already gitignored):
 
 ```
 SUPABASE_URL=https://xxxx.supabase.co
 SUPABASE_KEY=eyJ...
 ```
 
-表结构：一行一个「交易日 × 指数」，`unique (trade_date, index_code)` 保证重复跑是 upsert 不是追加。
-完整记录（含 horizons / baseline）存在 `payload` jsonb 列里，方便以后换查询方式而不用改表。
+Table shape: one row per (trading day × index), with `unique (trade_date, index_code)` so a re-run is an upsert rather than a duplicate. The full record (horizons / baseline) lives in a `payload` jsonb column, so the query layer can change without a migration.
 
-## 输出长什么样
+## What the output looks like
 
-`market_state.json` 每个指数一段：
+One block per index in `market_state.json`:
 
 ```json
 {
-  "name": "中证1000",
-  "close": 5541.55,
-  "drawdown": -38.12,
-  "vol20_annual": 41.7,
-  "vol_pct": 89.9,
-  "state": "D 深回撤(-25~-40%) × 高波",
+  "name": "CSI 1000",
+  "close": 5982.91,
+  "drawdown": -33.19,
+  "vol20_annual": 38.6,
+  "vol_pct": 95.3,
+  "state": "D deep drawdown(-25~-40%) × high vol",
   "horizons": {
     "250": { "n": 120, "winrate": 84.2, "median": 20.66,
              "p10": -3.44, "p90": 46.90, "worst": -7.40 }
@@ -92,60 +89,60 @@ SUPABASE_KEY=eyJ...
 }
 ```
 
-`baseline` 是不加任何状态筛选、全历史任意一天买入的收益分布。**没有它，你无法判断"当前状态"是不是真的比随便哪天买入更好。**
+`baseline` is the unconditional distribution — every day in history, no state filter. **Without it you cannot tell whether the current state is actually better than buying on a random day.**
 
-## 方法
+## Method
 
-**状态的定义**（两个维度，都为可复现的算式）：
+**How state is defined** (two dimensions, both reproducible formulas):
 
-| 维度 | 算法 |
+| Dimension | Rule |
 |---|---|
-| 回撤深度 | `close / max(close, 过去250日) - 1`，分 5 档 |
-| 波动水平 | 20 日对数收益标准差 × √252，取过去 750 日的百分位，分 3 档 |
+| Drawdown depth | `close / max(close, last 250 days) - 1`, 5 buckets |
+| Volatility level | 20-day stdev of log returns × √252, percentile over the last 750 days, 3 buckets |
 
-**条件收益**：找出历史上落在同一「回撤档 × 波动档」的所有交易日，统计这些日期之后 N 个交易日的收益。这就是输出里的 `n / winrate / median / p10 / p90 / worst`。
+**Conditional returns**: find every historical day in the same (drawdown bucket × volatility bucket), then measure the return over the following N trading days. That is the `n / winrate / median / p10 / p90 / worst` in the output.
 
-## 三条必须知道的陷阱
+## Three traps you have to know about
 
-这三条写在报告最显眼的位置，因为它们比任何数字都重要。
+These sit at the top of the report because they matter more than any single number.
 
-**1. n < 30 的结论全是噪音。**
-科创50 在「极深回撤 × 高波」状态下只有 13 个历史样本，全部落在 2022 和 2024 年初那两次暴跌里。它给出的「100% 胜率」不是规律，是巧合。代码里这类格子会标记成红色，HTML 里也会淡出显示。
+**1. A thin bucket is not a signal.**
+STAR 50's 250-day bucket holds 85 observations — and they are not independent: 250-day windows overlap, and the observations cluster in the 2022 and early-2024 selloffs. The effective sample is far smaller than 85. Treat the win rate there as a range, not a point. Below n=30 the report greys the cell out entirely.
 
-**2. 样本起点不同，分位不可比。**
-中证1000 只有 12 年历史，中证500 有 21 年，沪深300 有 24 年。同一个「历史分位」在不同指数上说的不是同一件事。跨指数比较分位时，先看 `hist_start`。
+**2. Different start dates make percentiles incomparable.**
+CSI 1000 has 12 years of history, CSI 500 has 21, CSI 300 has 24. The same "historical percentile" does not mean the same thing across indices. When comparing percentiles across indices, check `hist_start` first.
 
-**3. 回撤深 ≠ 便宜。**
-创业板指从高点跌了 50%，但当前点位仍在历史 64.4% 分位。因为它 2021 年被炒到过高位，跌一半只是回到中间。要看估值得用 PE/PB 分位，**不能用价格分位替代**。
+**3. A deep drawdown is not the same as cheap.**
+ChiNext is 44.10% below its high, yet its price still sits at the 75.4th percentile of its own history, because it was bid to an extreme in 2021 — halving it only returns it to the middle. Valuation needs PE/PB percentiles; **a price percentile is not a substitute.**
 
-## 已知局限
+## Known limitations
 
-诚实列出来，因为这些正是下一步该补的：
+Listed honestly, because these are exactly the next things to fix:
 
-- **只有价格，没有估值。** 沪深300 就是反例：点位在全样本 72.8% 分位，但 PE-TTM 处于近 10 年 2–6% 分位。盈利增长把点位抬上去了，估值反而被消化到低位。两个数说的是不同的事。
-- **不含交易成本与 T+1 约束。** 这里是裸收益，没有扣佣金、印花税、滑点，也没考虑 A股 T+1 和涨跌停。
-- **状态分档是人为的。** 5 档回撤 × 3 档波动 = 15 个格子，边界移动一点结论就可能变。这本身就是需要做敏感性分析的地方。
-- **只做描述，不做预测。** 历史分布不能外推到未来，尤其是样本区间内从未包含过极端情形的指数。
+- **Price only, no valuation.** CSI 300 is the counter-example: price is at the 80.1st percentile of its full history, while PE-TTM sits in the bottom 2–6% of the last ten years. Earnings growth lifted the index while valuation was digested to a historic low. The two numbers are not in conflict — they describe different things.
+- **No trading costs, no T+1 constraint.** These are raw returns: no commission, no stamp duty, no slippage, and no A-share T+1 or price-limit rules.
+- **The buckets are hand-drawn.** 5 drawdown bands × 3 volatility bands = 15 cells. Move a boundary and a conclusion can flip. That is precisely where a sensitivity analysis belongs.
+- **Description, not prediction.** A historical distribution does not extrapolate to the future, especially for indices whose sample never contained an extreme regime.
 
-## 数据源
+## Data source
 
-`akshare.index_zh_daily_sina` —— 新浪财经指数日线，无需 token，免费。
+`akshare.index_zh_daily_sina` — Sina Finance daily index bars, no token, free.
 
-注意：akshare 1.20.44 起大量接口改名（`stock_zh_index_daily` → `index_zh_daily_sina` 等），报错信息里会直接给新名字。东财源（`push2`）有 IP 限流，5 分钟起步，脚本用的是新浪源。
+Note: akshare renamed a large number of endpoints as of 1.20.44 (`stock_zh_index_daily` → `index_zh_daily_sina`, and others); the error message tells you the new name. The Eastmoney source (`push2`) rate-limits by IP with a 5-minute penalty, so this project uses Sina.
 
-## 结构
+## Layout
 
 ```
-market_state.py           拉数据 → 算特征 → 条件收益统计 → data/latest.json
-make_report.py            读 JSON → 生成单文件 HTML（无外部依赖，可离线打开）
-db.py                     可选：upsert 进 Supabase，没配凭据就跳过
-supabase/schema.sql       建表 + RLS 策略 + 常用查询
-.github/workflows/daily.yml  每交易日自动跑一次并提交结果
+market_state.py              fetch -> features -> conditional return stats -> data/latest.json
+make_report.py               JSON -> single-file HTML (no external deps, opens offline)
+db.py                        optional: upsert into Supabase, skipped when unconfigured
+supabase/schema.sql          table + RLS policies + common queries
+.github/workflows/daily.yml  runs once per trading day and commits the result
 
-data/latest.json          最新快照（提交进仓库，是「在跑」的证据）
-docs/index.html           生成的报告，GitHub Pages 从这里发布
-examples/                 一次历史运行的存档
-output/                   旧路径，已 gitignore
+data/latest.json             latest snapshot (committed — this is the "it runs" evidence)
+docs/index.html              generated report, published by GitHub Pages
+examples/                    archive of one earlier run
+output/                      legacy path, gitignored
 ```
 
 ## License

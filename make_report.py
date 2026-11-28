@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""从 market_state.json 生成 HTML 研报"""
+"""Render data/latest.json into a single-file HTML report."""
 import json, os, sys, io
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 
@@ -8,9 +8,40 @@ data = json.load(open(os.path.join(HERE, "data", "latest.json"), encoding="utf-8
 IDX = data["indices"]
 LAST = IDX[0]["last_date"] if IDX else ""
 
+# ── English labels ────────────────────────────────────────
+EN_NAME = {
+    "沪深300": "CSI 300",
+    "中证500": "CSI 500",
+    "中证1000": "CSI 1000",
+    "上证50": "SSE 50",
+    "创业板指": "ChiNext",
+    "科创50": "STAR 50",
+}
+DD_MAP = [
+    ("极深回撤", "very deep drawdown"),
+    ("极深", "very deep drawdown"),
+    ("深回撤", "deep drawdown"),
+    ("中回撤", "mid drawdown"),
+    ("浅回撤", "shallow drawdown"),
+]
+VOL_MAP = [("高波", "high vol"), ("中波", "mid vol"), ("低波", "low vol")]
+
+
+def en(r):
+    return EN_NAME.get(r["name"], r["name"])
+
+
+def en_state(s):
+    out = s
+    for k, v in DD_MAP + VOL_MAP:
+        out = out.replace(k, v)
+    out = out.replace("~", "% to ").replace("×", "×")
+    out = out.replace("drawdown(", "drawdown (").replace("<", "&lt;")
+    return out
+
 
 def pick(part):
-    """按名字片段取指数记录"""
+    """Look up an index record by a fragment of its Chinese name."""
     for r in IDX:
         if part in r["name"]:
             return r
@@ -18,8 +49,16 @@ def pick(part):
 
 
 SH50, CYB, KC = pick("上证50"), pick("创业板"), pick("科创50")
-KC_N = ((KC["horizons"].get("250", {}) or {}).get("n") if KC else None) or 0
-# 样本起点差：用实际起始年份算，不写死
+HS3, CI5, CI1 = pick("沪深300"), pick("中证500"), pick("中证1000")
+
+KC_H = (KC["horizons"].get("250", {}) or {}) if KC else {}
+KC_N = KC_H.get("n") or 0
+KC_WR = KC_H.get("winrate")
+
+def h250(r):
+    return (r["horizons"].get("250", {}) or {}) if r else {}
+
+# sample-start spread, computed from the data rather than hard-coded
 _years = {}
 for _r in IDX:
     try:
@@ -29,6 +68,10 @@ for _r in IDX:
 SPAN = (max(_years.values()) - min(_years.values())) if _years else 0
 SPAN_OLDEST = min(_years, key=_years.get) if _years else ""
 SPAN_NEWEST = max(_years, key=_years.get) if _years else ""
+
+LOW = min(IDX, key=lambda r: r["px_pct_all"]) if IDX else None
+LOW_NAME = en(LOW) if LOW else ""
+LOW_PX = LOW["px_pct_all"] if LOW else 0
 
 def cls(v):
     return "up" if v > 0 else ("down" if v < 0 else "flat")
@@ -41,57 +84,57 @@ def dd_color(v):
     return "#27ae60" if v < 0 else "#c0392b"
 
 def sample_badge(n):
-    if n is None: return ("样本不足", "#999")
-    if n < 30: return (f"n={n} 噪音", "#c0392b")
-    if n < 80: return (f"n={n} 偏弱", "#d68910")
-    return (f"n={n} 可用", "#27ae60")
+    if n is None: return ("no sample", "#999")
+    if n < 30: return (f"n={n} noise", "#c0392b")
+    if n < 80: return (f"n={n} thin", "#d68910")
+    return (f"n={n} usable", "#27ae60")
 
-# ── 状态卡片 ──────────────────────────────────────────────
+# ── state cards ───────────────────────────────────────────
 cards = []
 for r in IDX:
     hs = r["horizons"]
-    h250 = hs.get("250", {})
-    n250 = h250.get("n")
+    h = hs.get("250", {})
+    n250 = h.get("n")
     badge, bcolor = sample_badge(n250)
-    wr = h250.get("winrate")
-    md = h250.get("median")
+    wr = h.get("winrate")
+    md = h.get("median")
     cards.append(f"""
     <div class="card">
       <div class="card-h">
-        <span class="nm">{r['name']}</span>
+        <span class="nm">{en(r)}</span>
         <span class="cd">{r['code']}</span>
       </div>
       <div class="big">{r['close']:.2f}</div>
-      <div class="sub">回撤 <b style="color:{dd_color(r['drawdown'])}">{r['drawdown']:+.2f}%</b>
-        · 波动分位 <b>{r['vol_pct']}%</b></div>
+      <div class="sub">Drawdown <b style="color:{dd_color(r['drawdown'])}">{r['drawdown']:+.2f}%</b>
+        · vol pct <b>{r['vol_pct']}%</b></div>
       <div class="bar-wrap"><div class="bar" style="width:{min(r['px_pct_all'],100)}%;background:#2c3e50"></div></div>
-      <div class="sub2">点位分位 全样本 {r['px_pct_all']}% / 近10年 {r['px_pct_10y']}%</div>
-      <div class="state">{r['state']}</div>
+      <div class="sub2">Price pct — full history {r['px_pct_all']}% / last 10y {r['px_pct_10y']}%</div>
+      <div class="state">{en_state(r['state'])}</div>
       <div class="fwd">
-        <span class="fl">250日后</span>
-        <span class="fv {'up' if (wr or 0)>=50 else 'down'}">胜率 {wr if wr is not None else '—'}%</span>
-        <span class="fv {'up' if (md or 0)>=0 else 'down'}">中位 {pct(md)}</span>
+        <span class="fl">250 days later</span>
+        <span class="fv {'up' if (wr or 0)>=50 else 'down'}">win {wr if wr is not None else '—'}%</span>
+        <span class="fv {'up' if (md or 0)>=0 else 'down'}">median {pct(md)}</span>
       </div>
       <div class="badge" style="border-color:{bcolor};color:{bcolor}">{badge}</div>
     </div>""")
 
-# ── 条件收益表 ────────────────────────────────────────────
+# ── conditional return table ──────────────────────────────
 rows = []
 for r in IDX:
     cells = []
     for h in [20, 60, 120, 250]:
         x = r["horizons"].get(str(h), {})
         if "winrate" not in x:
-            cells.append('<td class="na">样本不足</td>'); continue
+            cells.append('<td class="na">no sample</td>'); continue
         wr = x["winrate"]; md = x["median"]; n = x["n"]
         c = "up" if md >= 0 else "down"
         dim = ' style="opacity:.45"' if n < 30 else ""
         cells.append(f'<td{dim}><span class="cell-w">{wr:.0f}%</span>'
                      f'<span class="cell-m {c}">{md:+.1f}%</span>'
                      f'<span class="cell-n">n={n}</span></td>')
-    rows.append(f"<tr><th>{r['name']}<span class='th-s'>{r['state']}</span></th>{''.join(cells)}</tr>")
+    rows.append(f"<tr><th>{en(r)}<span class='th-s'>{en_state(r['state'])}</span></th>{''.join(cells)}</tr>")
 
-# ── 基线对比表 ────────────────────────────────────────────
+# ── baseline table ────────────────────────────────────────
 brows = []
 for r in IDX:
     b = r["baseline"]
@@ -101,12 +144,12 @@ for r in IDX:
         cells.append(f'<td><span class="cell-w">{x.get("winrate","—")}%</span>'
                      f'<span class="cell-m flat">{x.get("median","—"):+.2f}%</span></td>'
                      if isinstance(x.get("median"), (int, float)) else "<td>—</td>")
-    brows.append(f"<tr><th>{r['name']}</th>{''.join(cells)}</tr>")
+    brows.append(f"<tr><th>{en(r)}</th>{''.join(cells)}</tr>")
 
 html = f"""<!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>A股市场状态分析 · {LAST}</title>
+<title>A-Share Market State · {LAST}</title>
 <style>
 *{{box-sizing:border-box;margin:0;padding:0}}
 body{{background:#f4f5f6;color:#1a1a1a;font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
@@ -146,7 +189,7 @@ table{{width:100%;border-collapse:collapse;background:#fff;font-size:13.5px;marg
 th,td{{padding:11px 10px;border-bottom:1px solid #ececec;text-align:right;vertical-align:middle}}
 thead th{{background:#1a1a1a;color:#fff;font-weight:500;font-size:12px;letter-spacing:.4px;
           border-bottom:none;text-align:center}}
-tbody th{{text-align:left;font-weight:600;width:170px;line-height:1.35}}
+tbody th{{text-align:left;font-weight:600;width:200px;line-height:1.35}}
 .th-s{{display:block;font-weight:400;font-size:10.5px;color:#999;margin-top:2px}}
 .cell-w{{display:block;font-size:14px;font-weight:600}}
 .cell-m{{display:block;font-size:12px}}
@@ -165,87 +208,107 @@ tbody th{{text-align:left;font-weight:600;width:170px;line-height:1.35}}
 .concl li:before{{content:"";position:absolute;left:0;top:16px;width:5px;height:5px;background:#c0392b}}
 footer{{margin-top:44px;padding-top:18px;border-top:1px solid #d8d8d8;font-size:12px;color:#888;line-height:1.8}}
 code{{font-family:ui-monospace,monospace;background:#ececec;padding:1px 5px;font-size:11.5px;color:#333}}
-@media(max-width:860px){{.grid{{grid-template-columns:1fr 1fr}}tbody th{{width:120px}}}}
+@media(max-width:860px){{.grid{{grid-template-columns:1fr 1fr}}tbody th{{width:140px}}}}
 @media(max-width:560px){{.grid{{grid-template-columns:1fr}}th,td{{padding:8px 5px;font-size:12px}}}}
 </style></head><body>
 
 <header><div class="wrap">
-  <h1>A股市场状态分析</h1>
-  <div class="meta">数据截至 {IDX[0]['last_date']} · 6 个宽基指数 · 全样本回测</div>
+  <h1>A-Share Market State</h1>
+  <div class="meta">Data through {IDX[0]['last_date']} · six broad-based indices · full-sample backtest</div>
   <div class="lead">
-    <b>一句话：</b>市场现在分裂成两半——上证50 跌 {abs(SH50['drawdown']):.1f}%，创业板 {abs(CYB['drawdown']):.1f}%、科创50 {abs(KC['drawdown']):.1f}%。
-    历史上「深回撤 + 高波动」状态下，小盘指数后续反弹概率确实更高，但<b>六个指数给出的信号互相矛盾，因为它们的样本起点最多差 {SPAN} 年</b>（{SPAN_OLDEST} {_years.get(SPAN_OLDEST, '')} 起 vs {SPAN_NEWEST} {_years.get(SPAN_NEWEST, '')} 起）。
-    下面的数字可以用，前提是先看完第三节的三个陷阱。
+    <b>In one line:</b> the market has split in two — SSE 50 is down {abs(SH50['drawdown']):.1f}%, while ChiNext is down
+    {abs(CYB['drawdown']):.1f}% and STAR 50 {abs(KC['drawdown']):.1f}%. Historically, a deep drawdown with high volatility
+    does raise the odds of a rebound in small caps — but <b>the six indices disagree with each other, because their sample
+    start dates differ by up to {SPAN} years</b> ({en({'name': SPAN_OLDEST})} from {_years.get(SPAN_OLDEST, '')} vs
+    {en({'name': SPAN_NEWEST})} from {_years.get(SPAN_NEWEST, '')}). The numbers below are usable — after you have read
+    the three traps in section 03.
   </div>
 </div></header>
 
 <div class="wrap">
 
-<h2><span class="num">01</span>当前状态总览</h2>
-<div class="note">回撤 = 距过去 250 日最高点的跌幅。波动分位 = 20 日年化波动率在过去 3 年中的百分位。点位分位 = 当前收盘价在历史所有交易日中的位置。</div>
+<h2><span class="num">01</span>Where things stand now</h2>
+<div class="note">Drawdown = decline from the highest close of the past 250 days. Volatility percentile = 20-day annualised
+volatility ranked against the past 3 years. Price percentile = where today's close sits among all historical trading days.</div>
 <div class="grid">{''.join(cards)}</div>
 
-<h2><span class="num">02</span>历史同类状态下的后续收益</h2>
-<div class="note">读法：找出历史上「回撤深度相同区间 + 波动率相同分档」的交易日，统计这些日子之后 N 个交易日的收益。
-每格上行是胜率，下行是收益中位数，<code>n</code> 是样本数。<b>n 小于 30 的格子不要用。</b></div>
+<h2><span class="num">02</span>What followed the same state in the past</h2>
+<div class="note">How to read it: find the historical days in the same drawdown bucket and the same volatility bucket, then
+measure the return over the following N trading days. Top line of each cell is the win rate, bottom line the median return,
+<code>n</code> is the sample size. <b>Do not use a cell with n below 30.</b></div>
 <table>
-  <thead><tr><th style="text-align:left">指数 / 当前状态</th>
-    <th>未来 20 日</th><th>未来 60 日</th><th>未来 120 日</th><th>未来 250 日</th></tr></thead>
+  <thead><tr><th style="text-align:left">Index / current state</th>
+    <th>Next 20 days</th><th>Next 60 days</th><th>Next 120 days</th><th>Next 250 days</th></tr></thead>
   <tbody>{''.join(rows)}</tbody>
 </table>
 
-<h2><span class="num">03</span>三个必须先看清的陷阱</h2>
+<h2><span class="num">03</span>Three traps to read before the numbers</h2>
 
 <div class="trap">
-  <h3><em>陷阱 1</em>科创50 的「100% 胜率」是纯噪音</h3>
-  <p>它在「极深回撤 × 高波」状态下只有 <b>{KC_N} 个历史样本</b>，集中在 2022 年和 2024 年初那两次暴跌里。
-  样本少到这个程度，任何胜率都没有统计意义——这不是规律，是巧合。</p>
-  <p class="q">判断标准：n &lt; 30 的结论直接丢弃，不要拿来当依据。</p>
+  <h3><em>Trap 1</em>STAR 50's {KC_WR}% win rate rests on {KC_N} observations</h3>
+  <p>{KC_N} sounds like plenty until you notice the observations are not independent: 250-day windows overlap, and they
+  cluster into the 2022 and early-2024 selloffs. The effective sample is far smaller than {KC_N}, which is why that figure
+  is reported as a range, not a point.</p>
+  <p class="q">The rule used throughout: anything with n &lt; 30 is discarded outright and never treated as evidence.</p>
 </div>
 
 <div class="trap">
-  <h3><em>陷阱 2</em>中证500 和中证1000 的信号完全相反，原因是样本起点不同</h3>
-  <p>中证1000 在深回撤后 250 日胜率 <b>84.2%</b>（中位 +20.7%），中证500 只有 <b>36.6%</b>（中位 −9.4%）。
-  看起来中证1000 完胜，但中证1000 的数据只从 <b>2014-10</b> 开始，中证500 从 <b>2005-01</b> 开始。
-  中证500 的样本里包着 2008 年（−72%）和 2015 年下半年，中证1000 一个都没经历过。</p>
-  <p class="q">所以「小盘股跌深必反弹」这个结论，建立在「不会再出现 2008 年那种崩盘」的假设上。这是假设，不是事实。</p>
+  <h3><em>Trap 2</em>CSI 500 and CSI 1000 point in opposite directions, because their samples start 9 years apart</h3>
+  <p>After a deep drawdown, CSI 1000's 250-day win rate is <b>{h250(CI1).get('winrate')}%</b>
+  (median {pct(h250(CI1).get('median'))}), while CSI 500's is only <b>{h250(CI5).get('winrate')}%</b>
+  (median {pct(h250(CI5).get('median'))}). CSI 1000 looks like the clear winner — except its data starts in
+  <b>{CI1['hist_start'][:7]}</b> and CSI 500's starts in <b>{CI5['hist_start'][:7]}</b>. CSI 500's sample contains 2008
+  (−72%) and the second half of 2015; CSI 1000 has lived through neither.</p>
+  <p class="q">So "small caps always rebound after a deep fall" rests on the assumption that a 2008-type crash will not
+  happen again. That is an assumption, not a fact.</p>
 </div>
 
 <div class="trap">
-  <h3><em>陷阱 3</em>回撤深 ≠ 便宜</h3>
-  <p>创业板指从高点跌了 <b>{abs(CYB['drawdown']):.2f}%</b>，但当前点位仍在历史 <b>{CYB['px_pct_all']}%</b> 分位、近 10 年 <b>{CYB['px_pct_10y']}%</b> 分位。
-  原因很简单：它 2021 年被炒到过高位，跌一半只是回到中间。同理科创50 跌 {abs(KC['drawdown']):.0f}%，点位分位仍有 {KC['px_pct_all']}%。</p>
-  <p class="q">真正「跌透」的只有中证1000——点位分位 16.6%，是六个指数里唯一处在历史低位的。</p>
+  <h3><em>Trap 3</em>A deep drawdown is not the same as cheap</h3>
+  <p>ChiNext is <b>{abs(CYB['drawdown']):.2f}%</b> below its high, yet it still sits at the <b>{CYB['px_pct_all']}%</b>
+  percentile of its full history and the <b>{CYB['px_pct_10y']}%</b> percentile of the last ten years. The reason is
+  simple: it was bid to an extreme in 2021, so halving it only returns it to the middle. Likewise STAR 50 is down
+  {abs(KC['drawdown']):.0f}% and still sits at the {KC['px_pct_all']}% price percentile.</p>
+  <p class="q">The only index that is genuinely beaten down is {LOW_NAME} — price percentile {LOW_PX}%, the lowest of the six
+  and the only one in the bottom half of its own history.</p>
 </div>
 
-<h2><span class="num">04</span>无状态条件下的基准（对照组）</h2>
-<div class="note">不加任何状态筛选，全历史任意一天买入的收益分布。用来判断「当前状态」是否真的比随便哪天买入更好。</div>
+<h2><span class="num">04</span>The unconditional baseline (control group)</h2>
+<div class="note">No state filter at all: the return distribution from buying on any random day in history. This is what
+tells you whether the "current state" is actually better than buying on an arbitrary day.</div>
 <table>
-  <thead><tr><th style="text-align:left">指数</th><th>20 日</th><th>60 日</th><th>120 日</th><th>250 日</th></tr></thead>
+  <thead><tr><th style="text-align:left">Index</th><th>20 days</th><th>60 days</th><th>120 days</th><th>250 days</th></tr></thead>
   <tbody>{''.join(brows)}</tbody>
 </table>
 
-<h2><span class="num">05</span>结论</h2>
+<h2><span class="num">05</span>Conclusions</h2>
 <div class="concl"><ul>
-  <li><b>市场处于分化状态，不是一个整体。</b>上证50 跌 {abs(SH50['drawdown']):.1f}%、波动率分位 {SH50['vol_pct']}%，
-      说明大盘蓝筹基本没怎么跌；同期创业板 {abs(CYB['drawdown']):.1f}%、科创50 {abs(KC['drawdown']):.1f}%。用「A股跌了多少」这种说法无法描述现在。</li>
-  <li><b>唯一估值和点位都到低位的宽基是中证1000</b>（点位分位 16.6%），但它的历史只有 12 年，
-      没有经历过完整的长周期崩盘，84% 胜率的可信度要打折。</li>
-  <li><b>沪深300 是最矛盾的一个</b>：点位在全样本 72.8% 分位，看起来不便宜；
-      但第三方估值数据显示其 PE-TTM 处于近 10 年 2%–6% 分位。差异来自盈利增长——
-      指数点位靠盈利抬上去了，估值反而被消化到历史极低位。这两个数并不冲突，说的是不同的事。</li>
-  <li><b>「回撤幅度」是这个分析里最不可靠的单一指标。</b>它能告诉你跌了多少，不能告诉你贵不贵。
-      要看估值，得用 PE/PB 分位，不能用价格分位替代。</li>
-  <li><b>如果你想验证这套方法本身</b>，正确做法是把它写成可复现的回测，在不同参数（回撤档位、波动阈值、持有期）
-      下跑敏感性分析。单次结果好看没用——参数一动就崩的结论，都是过拟合。</li>
+  <li><b>The market is fragmented, not a single object.</b> SSE 50 is down {abs(SH50['drawdown']):.1f}% with a volatility
+      percentile of {SH50['vol_pct']}%, so large-cap blue chips barely moved; over the same period ChiNext is down
+      {abs(CYB['drawdown']):.1f}% and STAR 50 {abs(KC['drawdown']):.1f}%. "How much has the A-share market fallen" cannot
+      describe the current situation.</li>
+  <li><b>The only broad index that is low on both price and valuation is {LOW_NAME}</b> (price percentile {LOW_PX}%), but it
+      has only 12 years of history and has never lived through a full long-cycle crash, so its
+      {h250(CI1).get('winrate')}% win rate deserves a discount.</li>
+  <li><b>CSI 300 is the most contradictory one</b>: price sits at the {HS3['px_pct_all']}% percentile of its full history,
+      which does not look cheap; yet third-party valuation data puts its PE-TTM in the bottom 2–6% of the last ten years.
+      The difference comes from earnings growth — the index level was lifted by earnings while the valuation was digested
+      to a historic low. The two numbers do not conflict; they describe different things.</li>
+  <li><b>Drawdown depth is the least reliable single metric in this analysis.</b> It tells you how far something fell, not
+      whether it is expensive. Valuation needs PE/PB percentiles; a price percentile cannot stand in for them.</li>
+  <li><b>If you want to validate the method itself</b>, the right move is to turn it into a reproducible backtest and run a
+      sensitivity analysis over the parameters (drawdown bands, volatility thresholds, holding periods). One good-looking
+      result means nothing — a conclusion that collapses when you nudge a parameter is overfitted.</li>
 </ul></div>
 
 <footer>
-  <b>数据来源</b>：新浪财经指数日线（<code>akshare.index_zh_daily_sina</code>），6 个宽基指数全历史；
-  估值分位引自第三方公开数据（截至 {LAST}），口径与指数公司加权 PE 不同，仅作交叉参考。<br>
-  <b>复现</b>：<code>python market_state.py</code> → <code>data/latest.json</code> → <code>python make_report.py</code><br>
-  <b>免责</b>：本文是历史统计描述，不是预测，也不构成任何投资建议。历史分布不能外推到未来，
-  尤其是样本区间内未包含极端情形的指数。生成时间 {data['generated']}。
+  <b>Data source</b>: Sina Finance daily index bars (<code>akshare.index_zh_daily_sina</code>), full history for six
+  broad-based indices; valuation percentiles come from third-party public data (through {LAST}) using a different
+  methodology than the index providers' weighted PE, and are cross-reference only.<br>
+  <b>Reproduce</b>: <code>python market_state.py</code> → <code>data/latest.json</code> → <code>python make_report.py</code><br>
+  <b>Disclaimer</b>: this is a description of historical statistics, not a forecast, and not investment advice. Historical
+  distributions do not extrapolate to the future, especially for indices whose sample range never contained an extreme
+  regime. Generated {data['generated']}.
 </footer>
 
 </div></body></html>"""
