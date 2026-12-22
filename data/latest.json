@@ -1,19 +1,19 @@
 {
-  "generated": "2026-12-21 18:05:01",
+  "generated": "2026-12-22 16:02:02",
   "indices": [
     {
       "code": "sh000300",
       "name": "沪深300",
-      "last_date": "2026-12-21",
-      "close": 3987.46,
-      "drawdown": -21.19,
-      "vol20_annual": 18.2,
-      "vol_pct": 73.7,
-      "volume_ratio": 0.78,
-      "px_pct_all": 76.9,
-      "px_pct_10y": 53.1,
+      "last_date": "2026-12-22",
+      "close": 3956.55,
+      "drawdown": -21.8,
+      "vol20_annual": 18.42,
+      "vol_pct": 74.9,
+      "volume_ratio": 0.77,
+      "px_pct_all": 75.4,
+      "px_pct_10y": 49.6,
       "hist_start": "2002-01-04",
-      "n_days": 6056,
+      "n_days": 6057,
       "state": "C 中回撤(-15~-25%) × 高波",
       "horizons": {
         "20": {
@@ -67,8 +67,8 @@
           "median": 0.25
         },
         "120": {
-          "winrate": 50.8,
-          "median": 0.31
+          "winrate": 50.7,
+          "median": 0.3
         },
         "250": {
           "winrate": 50.3,
@@ -79,23 +79,23 @@
     {
       "code": "sh000905",
       "name": "中证500",
-      "last_date": "2026-12-21",
-      "close": 6571.81,
-      "drawdown": -27.23,
-      "vol20_annual": 37.64,
-      "vol_pct": 87.5,
+      "last_date": "2026-12-22",
+      "close": 6485.18,
+      "drawdown": -28.19,
+      "vol20_annual": 38.05,
+      "vol_pct": 87.6,
       "volume_ratio": 0.71,
-      "px_pct_all": 85.9,
-      "px_pct_10y": 76.8,
+      "px_pct_all": 83.7,
+      "px_pct_10y": 73.2,
       "hist_start": "2005-01-04",
-      "n_days": 5335,
+      "n_days": 5336,
       "state": "D 深回撤(-25~-40%) × 高波",
       "horizons": {
         "20": {
-          "n": 258,
-          "winrate": 57.4,
-          "median": 1.38,
-          "mean": -0.42,
+          "n": 259,
+          "winrate": 57.5,
+          "median": 1.67,
+          "mean": -0.39,
           "p10": -21.94,
           "p90": 12.71,
           "worst": -33.82,
@@ -139,40 +139,40 @@
         },
         "60": {
           "winrate": 53.8,
-          "median": 1.0
+          "median": 0.99
         },
         "120": {
           "winrate": 57.7,
-          "median": 3.15
+          "median": 3.14
         },
         "250": {
           "winrate": 59.7,
-          "median": 6.25
+          "median": 6.24
         }
       }
     },
     {
       "code": "sh000852",
       "name": "中证1000",
-      "last_date": "2026-12-21",
-      "close": 6259.0,
-      "drawdown": -30.11,
-      "vol20_annual": 43.34,
-      "vol_pct": 88.9,
+      "last_date": "2026-12-22",
+      "close": 6132.67,
+      "drawdown": -31.52,
+      "vol20_annual": 44.14,
+      "vol_pct": 89.5,
       "volume_ratio": 0.78,
-      "px_pct_all": 34.3,
-      "px_pct_10y": 40.1,
+      "px_pct_all": 29.2,
+      "px_pct_10y": 34.9,
       "hist_start": "2014-10-17",
-      "n_days": 2962,
+      "n_days": 2963,
       "state": "D 深回撤(-25~-40%) × 高波",
       "horizons": {
         "20": {
-          "n": 140,
-          "winrate": 45.7,
-          "median": -0.47,
-          "mean": 1.71,
-          "p10": -5.38,
-          "p90": 13.08,
+          "n": 141,
+          "winrate": 46.1,
+          "median": -0.44,
+          "mean": 1.74,
+          "p10": -5.35,
+          "p90": 13.05,
           "worst": -15.76,
           "best": 28.03
         },
@@ -214,14 +214,14 @@
         },
         "60": {
           "winrate": 46.9,
-          "median": -0.88
+          "median": -0.89
         },
         "120": {
           "winrate": 45.8,
-          "median": -1.66
+          "median": -1.67
         },
         "250": {
-          "winrate": 48.3,
+          "winrate": 48.2,
           "median": -0.99
         }
       }
@@ -229,16 +229,16 @@
     {
       "code": "sh000016",
       "name": "上证50",
-      "last_date": "2026-12-21",
-      "close": 2766.18,
-      "drawdown": -12.43,
-      "vol20_annual": 12.37,
-      "vol_pct": 48.9,
-      "volume_ratio": 0.84,
-      "px_pct_all": 72.3,
-      "px_pct_10y": 49.6,
+      "last_date": "2026-12-22",
+      "close": 2765.18,
+      "drawdown": -12.46,
+      "vol20_annual": 12.26,
+      "vol_pct": 47.1,
+      "volume_ratio": 0.82,
+      "px_pct_all": 72.2,
+      "px_pct_10y": 49.4,
       "hist_start": "2004-01-02",
-      "n_days": 5578,
+      "n_days": 5579,
       "state": "B 浅回撤(-5~-15%) × 中波",
       "horizons": {
         "20": {
@@ -288,7 +288,7 @@
           "median": 0.16
         },
         "60": {
-          "winrate": 50.5,
+          "winrate": 50.4,
           "median": 0.08
         },
         "120": {
@@ -296,33 +296,33 @@
           "median": 0.25
         },
         "250": {
-          "winrate": 50.4,
-          "median": 0.28
+          "winrate": 50.3,
+          "median": 0.27
         }
       }
     },
     {
       "code": "sz399006",
       "name": "创业板指",
-      "last_date": "2026-12-21",
-      "close": 2365.32,
-      "drawdown": -45.9,
-      "vol20_annual": 51.69,
-      "vol_pct": 91.6,
+      "last_date": "2026-12-22",
+      "close": 2284.84,
+      "drawdown": -47.74,
+      "vol20_annual": 53.28,
+      "vol_pct": 92.7,
       "volume_ratio": 0.83,
-      "px_pct_all": 72.8,
-      "px_pct_10y": 61.4,
+      "px_pct_all": 69.8,
+      "px_pct_10y": 57.2,
       "hist_start": "2010-06-01",
-      "n_days": 4021,
+      "n_days": 4022,
       "state": "E 极深(<-40%) × 高波",
       "horizons": {
         "20": {
-          "n": 131,
-          "winrate": 64.9,
-          "median": 4.03,
-          "mean": 5.99,
-          "p10": -6.59,
-          "p90": 20.06,
+          "n": 132,
+          "winrate": 65.2,
+          "median": 3.88,
+          "mean": 5.95,
+          "p10": -6.57,
+          "p90": 20.02,
           "worst": -13.02,
           "best": 39.7
         },
@@ -368,86 +368,86 @@
         },
         "120": {
           "winrate": 51.8,
-          "median": 1.13
+          "median": 1.11
         },
         "250": {
           "winrate": 51.0,
-          "median": 1.82
+          "median": 1.81
         }
       }
     },
     {
       "code": "sh000688",
       "name": "科创50",
-      "last_date": "2026-12-21",
-      "close": 1329.97,
-      "drawdown": -39.76,
-      "vol20_annual": 63.4,
-      "vol_pct": 92.3,
+      "last_date": "2026-12-22",
+      "close": 1280.35,
+      "drawdown": -42.01,
+      "vol20_annual": 64.86,
+      "vol_pct": 92.8,
       "volume_ratio": 0.94,
-      "px_pct_all": 65.5,
-      "px_pct_10y": 65.5,
+      "px_pct_all": 60.1,
+      "px_pct_10y": 60.1,
       "hist_start": "2020-01-02",
-      "n_days": 1689,
-      "state": "D 深回撤(-25~-40%) × 高波",
+      "n_days": 1690,
+      "state": "E 极深(<-40%) × 高波",
       "horizons": {
         "20": {
-          "n": 112,
-          "winrate": 33.9,
-          "median": -3.58,
-          "mean": -2.58,
-          "p10": -12.07,
-          "p90": 7.78,
-          "worst": -15.57,
-          "best": 14.35
+          "n": 33,
+          "winrate": 93.9,
+          "median": 10.04,
+          "mean": 10.75,
+          "p10": 5.36,
+          "p90": 18.99,
+          "worst": -7.54,
+          "best": 21.54
         },
         "60": {
-          "n": 105,
-          "winrate": 31.4,
-          "median": -5.41,
-          "mean": 0.33,
-          "p10": -15.49,
-          "p90": 37.13,
-          "worst": -28.31,
-          "best": 51.47
+          "n": 13,
+          "winrate": 100.0,
+          "median": 15.65,
+          "mean": 16.2,
+          "p10": 11.41,
+          "p90": 22.42,
+          "worst": 9.14,
+          "best": 23.7
         },
         "120": {
-          "n": 85,
-          "winrate": 40.0,
-          "median": -6.54,
-          "mean": 3.12,
-          "p10": -17.68,
-          "p90": 44.44,
-          "worst": -20.04,
-          "best": 55.66
+          "n": 13,
+          "winrate": 100.0,
+          "median": 6.01,
+          "mean": 7.45,
+          "p10": 4.62,
+          "p90": 11.16,
+          "worst": 2.07,
+          "best": 11.9
         },
         "250": {
-          "n": 85,
-          "winrate": 71.8,
-          "median": 26.27,
-          "mean": 23.22,
-          "p10": -7.19,
-          "p90": 57.42,
-          "worst": -11.83,
-          "best": 93.5
+          "n": 13,
+          "winrate": 100.0,
+          "median": 19.14,
+          "mean": 29.35,
+          "p10": 7.58,
+          "p90": 62.1,
+          "worst": 7.07,
+          "best": 63.36
         }
       },
       "baseline": {
         "20": {
           "winrate": 45.0,
-          "median": -1.09
+          "median": -1.08
         },
         "60": {
-          "winrate": 41.6,
+          "winrate": 41.5,
           "median": -2.36
         },
         "120": {
           "winrate": 49.4,
-          "median": -0.4
+          "median": -0.41
         },
         "250": {
           "winrate": 50.1,
-          "median": 0.07
+          "median": 0.04
         }
       }
     }
